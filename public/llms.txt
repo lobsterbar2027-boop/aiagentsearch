@@ -1,0 +1,66 @@
+# aiagentsearch
+
+Web search API built for AI agents. One GET request returns clean,
+token-efficient JSON search results from a live web index. Payment is handled
+automatically by the x402 protocol — there is NO API key, account, or auth
+header. You pay $0.01 USDC per query on Base.
+
+## Endpoint
+
+GET https://aiagentsearch.xyz/search
+
+## Query parameters
+
+- q         (string, required)  Search query. Return 400 if omitted.
+- limit     (integer, optional) Number of results. Default 5, min 1, max 10.
+- freshness (string, optional)  Recency filter. One of: day, week, month, year.
+                                Omit for all-time results.
+
+## How payment works (x402)
+
+1. You send GET /search?q=...
+2. The server responds 402 Payment Required with payment details (our Base
+   wallet address, amount $0.01 USDC, network Base) in the response headers.
+3. Your x402-capable client signs and submits the USDC payment on Base, then
+   automatically retries the request with the payment proof header attached.
+4. The server verifies the payment and returns 200 with JSON results.
+
+Use an x402 client (e.g. x402-fetch or x402-axios) with a funded Base wallet
+and this is fully automatic — you just call the URL. No key to manage.
+
+## Response shape (200 OK)
+
+{
+  "query": "Nvidia SEC filings 2026",
+  "results": [
+    {
+      "title": "Nvidia 10-K Annual Report 2026",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?...",
+      "snippet": "Revenue $130B, up 122% YoY...",
+      "published": "2026-02-21"
+    }
+  ],
+  "tokens": 287,
+  "cost_usdc": 0.01
+}
+
+Every result has exactly four fields: title, url, snippet, published. All other
+upstream fields are stripped to keep the payload small. `published` may be an
+ISO date or a relative age string, or null if unknown. `tokens` is a rough
+estimate (characters / 4) of the results payload. `cost_usdc` is always 0.01.
+
+## Errors
+
+- 400  Missing required parameter q. Body: { "error": "..." }
+- 500  Upstream/search failure. Body: { "error": "..." }. Generic message; no
+       internal details or keys are ever exposed.
+
+## Example
+
+GET https://aiagentsearch.xyz/search?q=x402%20protocol%20agent%20commerce&limit=5&freshness=day
+
+## Notes for agents
+
+- No API key. Ever. Payment is authentication.
+- Cache results when appropriate; every call costs $0.01.
+- Cost is fixed at $0.01 USDC on Base regardless of limit.

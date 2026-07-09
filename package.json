@@ -1,0 +1,32 @@
+{
+  "name": "aiagentsearch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "x402-native web search API for AI agents. Pay $0.01 USDC on Base per query, get token-efficient JSON search results.",
+  "main": "api/search.js",
+  "type": "commonjs",
+  "engines": {
+    "node": "18.x"
+  },
+  "scripts": {
+    "start": "node api/search.js",
+    "dev": "node api/search.js"
+  },
+  "keywords": [
+    "x402",
+    "search",
+    "ai-agents",
+    "base",
+    "usdc",
+    "brave-search"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@coinbase/x402": "^2.1.0",
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "x402-express": "^1.2.0"
+  }
+}
